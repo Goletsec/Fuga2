@@ -70,7 +70,7 @@ body.online .touchSide:nth-child(2){display:none}
 <b>J2:</b> ←/→ · ↑ · ↓ · K golpe (↑+K arriba, ↓+K abajo) · L especial<br>
 <b>J3 (teclado numérico):</b> 4/6 mover · 8 saltar · 5 agacharse · 7 golpe (8+7 arriba, 5+7 abajo) · 9 especial<br>
 <b>J4:</b> V/N mover · H saltar · B agacharse · M golpe (H+M arriba, B+M abajo) · , especial<br>
-<b>Selección:</b> J1 y J2 ya están dentro; J3 y J4 pulsan su tecla de golpe para unirse (su tecla de especial los saca). Con todos listos empieza al instante; con 2 o más listos hay una cuenta de 10 s y quien no esté listo se queda fuera de esa partida. En un solo teclado algunas combinaciones pueden no registrarse; para 3 o 4 jugadores conviene jugar en línea.<br>
+<b>Selección:</b> ←/→ cambian de personaje y ↑/↓ de color (no se repite personaje + color entre jugadores); J1 y J2 ya están dentro; J3 y J4 pulsan su tecla de golpe para unirse (su tecla de especial los saca). Con todos listos empieza al instante; con 2 o más listos hay una cuenta de 10 s y quien no esté listo se queda fuera de esa partida. En un solo teclado algunas combinaciones pueden no registrarse; para 3 o 4 jugadores conviene jugar en línea.<br>
 
 <b>Nutria:</b> especial = burbuja · ←/→ dash en barco · ↑ chorro de agua · ↓ ancla<br>
 <b>Chef Pelícano:</b> especial = lanza pollo · ←/→ carrito asador · ↑ pollo cohete · ↓ lluvia de pollos<br>
@@ -94,7 +94,8 @@ const C3={l:'Numpad4',r:'Numpad6',u:'Numpad8',d:'Numpad5',at:'Numpad7',sp:'Numpa
 const C4={l:'KeyV',r:'KeyN',u:'KeyH',d:'KeyB',at:'KeyM',sp:'Comma'};
 const CT=[C1,C2,C3,C4];
 const COL=['#7fd0ff','#ffb35a','#8dff9a','#ff9ad5'];
-const TINT=['none','hue-rotate(150deg)','hue-rotate(75deg)','hue-rotate(-60deg)'];
+const SKF=k=>k?'hue-rotate('+k*45+'deg)':'none';
+const DSK=[0,4,2,6];
 const PL=[{x:150,w:500,y:340},{x:230,w:120,y:240},{x:450,w:120,y:240}];
 // Tabla de personajes: aqui se agregan los demas
 const CH={
@@ -108,8 +109,8 @@ const MQT=(typeof matchMedia==='function')?matchMedia('(pointer:coarse),(max-wid
 addEventListener('contextmenu',e=>e.preventDefault());
 const CFG={stocks:3,shake:true};try{Object.assign(CFG,JSON.parse(localStorage.getItem('mareaCfg')||'{}'))}catch(e){}
 let F=[],win=null,parts=[],shots=[],sid=0,fr=0,shake=0,stop=0,scene='home',paused=false,soundOn=false,audioCtx=null;
-const sel=[0,1,2,3].map(i=>({i,ok:false,on:i<2}));
-const mk=(n,x,face)=>({n,c:CT[n],tint:n,id:IDS[sel[n].i],ch:CH[IDS[sel[n].i]],x,y:100,vx:0,vy:0,face,pct:0,stocks:CFG.stocks,st:'idle',t:0,jumps:2,hs:0,inv:90,on:false,combo:0,aid:0,upUsed:false,landed:0,ph:0,land:0,flip:0,adUsed:false,hov:70,run:0,hid:{},pv:{u:true,at:true,sp:true},ng:false,sh:0});
+const sel=[0,1,2,3].map(i=>({i,ok:false,on:i<2,sk:DSK[i]}));
+const mk=(n,x,face)=>({n,c:CT[n],sk:sel[n].sk,id:IDS[sel[n].i],ch:CH[IDS[sel[n].i]],x,y:100,vx:0,vy:0,face,pct:0,stocks:CFG.stocks,st:'idle',t:0,jumps:2,hs:0,inv:90,on:false,combo:0,aid:0,upUsed:false,landed:0,ph:0,land:0,flip:0,adUsed:false,hov:70,run:0,hid:{},pv:{u:true,at:true,sp:true},ng:false,sh:0});
 let cd=null,cdView=0,lastSel=-1e9;
 // rival vivo mas cercano (para mirar hacia el y apuntar)
 function nearest(f){let b=null,bd=1e9;for(const g of F){if(g===f||g.st==='dead')continue;const d=Math.abs(g.x-f.x);if(d<bd){bd=d;b=g}}return b||F.find(g=>g!==f)||f}
@@ -126,9 +127,14 @@ function buildFight(ids){
 function start(){const ids=[];sel.forEach((p,n)=>{if(p.on&&p.ok)ids.push(n)});if(ids.length<2)return false;buildFight(ids);return true}
 function menu(){scene='menu';win=null;parts=[];shots=[];shake=stop=0;paused=false;cd=null;cdView=0;sel.forEach(p=>p.ok=false)}
 function localInit(){sel.forEach((p,n)=>{p.on=n<2;p.ok=false})}
-function joinLocal(n){sel[n].on=true;sel[n].ok=false}
-function choose(n,d){if(sel[n].on&&!sel[n].ok)sel[n].i=(sel[n].i+d+IDS.length)%IDS.length}
-function selChanged(){if(!ONL)return;if(HOST)lobbySend();else{lastSel=performance.now();send({t:'sel',i:sel[mySlot].i,ok:sel[mySlot].ok})}}
+function joinLocal(n){sel[n].on=true;sel[n].ok=false;fixSk(n)}
+// color (skin) 0-7 por jugador; no se repite personaje+color entre jugadores
+function skTaken(n,i,sk){return sel.some((p,k)=>k!==n&&p.on&&p.i===i&&p.sk===sk)}
+function fixSk(n,d=1){let g=8;while(skTaken(n,sel[n].i,sel[n].sk)&&g-->0)sel[n].sk=(sel[n].sk+d+8)%8}
+function skin(n,d){if(!sel[n].on||sel[n].ok)return;sel[n].sk=(sel[n].sk+d+8)%8;fixSk(n,d)}
+function setSk(n,k){if(!sel[n].on||sel[n].ok)return;sel[n].sk=k;fixSk(n,1)}
+function choose(n,d){if(sel[n].on&&!sel[n].ok){sel[n].i=(sel[n].i+d+IDS.length)%IDS.length;fixSk(n,1)}}
+function selChanged(){if(!ONL)return;if(HOST)lobbySend();else{lastSel=performance.now();send({t:'sel',i:sel[mySlot].i,sk:sel[mySlot].sk,ok:sel[mySlot].ok})}}
 function confirmSel(n){if(!sel[n].on)return;sel[n].ok=!sel[n].ok;selChanged()}
 function cdSet(v){if(v!==cdView){cdView=v;if(v>0)beep(v<=3?900:600,.08,'square',.03)}}
 // Todos listos = empieza ya. Con 2 o mas listos pero no todos = cuenta regresiva de 10 s.
@@ -152,6 +158,8 @@ function onKey(code){
    if(!sel[n].on){if(!ONL&&code===c.at)joinLocal(n);return}
    if(code===c.l){choose(n,-1);selChanged()}
    if(code===c.r){choose(n,1);selChanged()}
+   if(code===c.u){skin(n,-1);selChanged()}
+   if(code===c.d){skin(n,1);selChanged()}
    if(code===c.at)confirmSel(n);
    if(code===c.sp&&!ONL&&n>=2&&!sel[n].ok)sel[n].on=false;
   });
@@ -181,7 +189,8 @@ cv.addEventListener('pointerdown',e=>{
  if(ONL&&n!==mySlot)return;
  if(!sel[n].on){if(!ONL&&y>=70&&y<=390)joinLocal(n);return}
  if(y>=300&&y<=352)confirmSel(n);
- else if(y>=96&&y<296&&!sel[n].ok){choose(n,lx<100?-1:1);selChanged()}
+ else if(y>=96&&y<=116){setSk(n,Math.max(0,Math.min(7,Math.floor((lx-20)/20))));selChanged()}
+ else if(y>116&&y<296&&!sel[n].ok){choose(n,lx<100?-1:1);selChanged()}
 });
 const rc=(f,dx,y,w,h)=>({x:f.face>0?f.x+dx:f.x-dx-w,y:f.y+y,w,h});
 const body=f=>({x:f.x-15,y:f.y-54,w:30,h:54});
@@ -607,7 +616,7 @@ function drawF(f){
  X.save();X.translate(f.x,f.y);
  vehicle(g);
  X.save();X.scale(f.face,1);
- X.filter=TINT[f.n]||'none';
+ X.filter=SKF(f.sk);
  drawChar(g,f.id);
  X.filter='none';X.restore();
  front(g);X.restore();
@@ -631,6 +640,7 @@ function drawShot(s){
 }
 function fit(t,x,y,w,px,wt){let s=px;X.font=(wt?wt+' ':'')+s+'px system-ui';while(s>8&&X.measureText(t).width>w){s--;X.font=(wt?wt+' ':'')+s+'px system-ui'}X.fillText(t,x,y)}
 const KT=[['A / D','F'],['← / →','K'],['4 / 6','7'],['V / N','M']];
+const KU=['W / S','↑ / ↓','8 / 5','H / B'];
 function drawMenu(){
  X.textAlign='left';X.fillStyle='#fff';X.font='bold 22px system-ui';X.fillText('MAREA BRAWL',14,34);
  X.font='13px system-ui';X.fillStyle='#b8c4e8';X.fillText(ONL?'Sala: '+roomCode:'Elige tu personaje',14,54);
@@ -651,7 +661,8 @@ function drawMenu(){
    return;
   }
   const id=IDS[p.i];
-  X.save();X.translate(ox+100,222);X.filter=TINT[n];drawChar({id,ch:CH[id],st:p.ok?'win':'idle',t:0},id);X.filter='none';X.restore();
+  for(let k=0;k<8;k++){const cx=ox+30+k*20;X.globalAlpha=skTaken(n,p.i,k)?.25:1;X.fillStyle=k?'hsl('+((k*45+210)%360)+',70%,55%)':'#e8ecf5';X.beginPath();X.arc(cx,106,k===p.sk?6:4.5,0,7);X.fill();if(k===p.sk){X.strokeStyle='#fff';X.lineWidth=2;X.stroke()}}X.globalAlpha=1;
+  X.save();X.translate(ox+100,222);X.filter=SKF(p.sk);drawChar({id,ch:CH[id],st:p.ok?'win':'idle',t:0},id);X.filter='none';X.restore();
   if(!p.ok){X.fillStyle=col;X.beginPath();X.moveTo(ox+30,174);X.lineTo(ox+30,198);X.lineTo(ox+16,186);X.fill();X.beginPath();X.moveTo(ox+170,174);X.lineTo(ox+170,198);X.lineTo(ox+184,186);X.fill()}
   X.fillStyle='#fff';fit(CH[id].name,ox+100,250,176,15,'bold');
   X.fillStyle='#dde4fa';CH[id].desc.forEach((t,j)=>fit(t,ox+100,268+j*16,176,12));
@@ -659,8 +670,8 @@ function drawMenu(){
   X.fillStyle=p.ok?col:'#0008';X.fillRect(ox+30,308,140,36);X.strokeStyle=col;X.lineWidth=2;X.strokeRect(ox+30,308,140,36);
   X.fillStyle=p.ok?'#10162a':'#fff';
   fit(p.ok?'¡LISTO!':(!ONL||me)?'Confirmar ('+(ONL?'F / K':KT[n][1])+')':'Eligiendo…',ox+100,332,128,15,'bold');
-  if(!ONL||me){X.fillStyle='#8f9bc0';fit(ONL?'Elegir: A/D o ←/→ · Listo: F o K':'Elegir: '+KT[n][0]+' · Listo: '+KT[n][1],ox+100,364,176,11)}
-  if(!ONL&&n>=2&&!p.ok){X.fillStyle='#8f9bc0';fit('Especial: salir',ox+100,380,176,10)}
+  if(!ONL||me){X.fillStyle='#8f9bc0';fit(ONL?'Personaje: A/D · Color: W/S':'Personaje: '+KT[n][0]+' · Color: '+KU[n],ox+100,364,176,11)}
+  if(!ONL||me){X.fillStyle='#8f9bc0';fit(ONL?'Listo: F o K':'Listo: '+KT[n][1]+(n>=2&&!p.ok?' · Especial: salir':''),ox+100,380,176,10)}
  });
  X.textAlign='center';
  if(cdView>0){
@@ -707,7 +718,7 @@ let ONL=false,HOST=false,peer=null,conn=null,conns=[null,null,null,null],roomCod
 const gid=id=>document.getElementById(id);
 const netMsg=m=>{gid('net').textContent=m};
 const send=o=>{if(HOST){for(const c of conns){try{if(c&&c.open)c.send(o)}catch(e){}}}else{try{if(conn&&conn.open)conn.send(o)}catch(e){}}};
-function lobbySend(){if(!ONL||!HOST)return;send({t:'lobby',s:sel.map(p=>({i:p.i,ok:p.ok,on:p.on})),cd:cdView,code:roomCode})}
+function lobbySend(){if(!ONL||!HOST)return;send({t:'lobby',s:sel.map(p=>({i:p.i,sk:p.sk,ok:p.ok,on:p.on})),cd:cdView,code:roomCode})}
 function goMenu(){if(ONL&&HOST)send({t:'menu'});menu()}
 function rematch(){if(ONL&&!HOST){send({t:'rematch'});return}if(!start())goMenu()}
 function pack(f){const o={};for(const k in f){const v=f[k];if(typeof v!=='object'&&typeof v!=='function')o[k]=v}return o}
@@ -729,14 +740,14 @@ function onNet(m,c){
  if(HOST){
   const s=conns.indexOf(c);if(s<1)return;
   if(m.t==='in'){const f=F.find(g=>g.n===s);if(f&&f.remote){f.last=m.h;for(const k in m.h)f.pend[k]=f.pend[k]||m.h[k]}}
-  else if(m.t==='sel'){if(scene==='menu'){sel[s].i=((m.i|0)%IDS.length+IDS.length)%IDS.length;sel[s].ok=!!m.ok;lobbySend()}}
+  else if(m.t==='sel'){if(scene==='menu'){sel[s].i=((m.i|0)%IDS.length+IDS.length)%IDS.length;sel[s].ok=!!m.ok;sel[s].sk=((m.sk|0)%8+8)%8;fixSk(s);lobbySend()}}
   else if(m.t==='rematch'){if(scene==='fight'&&win!==null)rematch()}
   else if(m.t==='menuReq'){if(scene==='fight'&&win!==null)goMenu()}
  }else{
   if(m.t==='hello'){ONL=true;HOST=false;mySlot=m.slot;if(m.code)roomCode=m.code;document.body.classList.add('online');menu();hideOv();netMsg('Conectado · sala '+roomCode+' · eres J'+(mySlot+1))}
   else if(m.t==='full')netClosed('La sala está llena');
   else if(m.t==='lobby'){
-   m.s.forEach((s,k)=>{if(k===mySlot&&performance.now()-lastSel<600)return;sel[k].i=s.i;sel[k].ok=s.ok;sel[k].on=s.on});
+   m.s.forEach((s,k)=>{if(k===mySlot&&performance.now()-lastSel<600)return;sel[k].i=s.i;sel[k].sk=s.sk;sel[k].ok=s.ok;sel[k].on=s.on});
    if(scene==='menu')cdSet(m.cd|0);
   }
   else if(m.t==='s')applySnap(m);
@@ -760,7 +771,7 @@ function acceptGuest(c){
   if(!HOST){try{c.close()}catch(e){}return}
   const s=[1,2,3].find(k=>!conns[k]);
   if(!s){try{c.send({t:'full'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);return}
-  conns[s]=c;sel[s].on=true;sel[s].ok=false;sel[s].i=s%IDS.length;
+  conns[s]=c;sel[s].on=true;sel[s].ok=false;sel[s].i=s%IDS.length;sel[s].sk=DSK[s];fixSk(s);
   try{c.send({t:'hello',slot:s,code:roomCode})}catch(e){}
   lobbySend();
  };
@@ -783,7 +794,7 @@ function createRoom(){
  netMsg('Creando sala…');
  peer.on('open',()=>{
   ONL=true;HOST=true;mySlot=0;conns=[null,null,null,null];
-  sel.forEach((p,n)=>{p.on=n===0;p.ok=false;p.i=n%IDS.length});
+  sel.forEach((p,n)=>{p.on=n===0;p.ok=false;p.i=n%IDS.length;p.sk=DSK[n]});
   document.body.classList.add('online');gid('code').textContent=roomCode;
   menu();hideOv();netMsg('Sala '+roomCode);
  });
