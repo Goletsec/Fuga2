@@ -134,19 +134,31 @@ function beginVote(ids){scene='maps';mapVote={ids,cur:{},ok:{},t:900,res:null,rt
 function mapResolve(){const V=mapVote,cnt=[0,0,0];
  V.ids.forEach(n=>{if(V.ok[n])cnt[V.cur[n]===3?Math.floor(Math.random()*3):V.cur[n]]++});
  const mx=Math.max(...cnt),top=cnt.map((c,i)=>c===mx?i:-1).filter(i=>i>=0);
- V.tie=top.length>1&&mx>0;V.res=top[Math.floor(Math.random()*top.length)];V.rt=110;beep(700,.1,'square',.03)}
-function mapTick(){const V=mapVote;if(!V)return;if(V.res===null){if(--V.t<=0)mapResolve()}else if(--V.rt<=0){nextMap=V.res;const ids=V.ids;mapVote=null;buildFight(ids)}}
+ V.tie=top.length>1&&mx>0;V.res=top[Math.floor(Math.random()*top.length)];V.rt=110;beep(700,.1,'square',.03);mvSend()}
+function mapTick(){const V=mapVote;if(!V||(ONL&&!HOST))return;if(V.res===null){if(--V.t<=0)mapResolve()}else if(--V.rt<=0){nextMap=V.res;const ids=V.ids;mapVote=null;buildFight(ids)}}
+let RV={},lastMvLocal=0;
+const mvSend=()=>{if(ONL&&HOST&&mapVote)send({t:'mv',V:mapVote})};
+function mapAllOk(){const V=mapVote;const live=V.ids.filter(n=>!ONL||n===0||(conns[n]&&conns[n].open));return live.length>0&&live.every(n=>V.ok[n])}
+function mapLocal(){lastMvLocal=performance.now();if(HOST)mvSend();else send({t:'mvote',cur:mapVote.cur[mySlot],ok:mapVote.ok[mySlot]})}
 function mapKey(code){const V=mapVote;if(!V)return;
- if(code==='Escape'){menu();return}
+ if(code==='Escape'){if(!ONL)menu();else if(HOST)goMenu();return}
  if(V.res!==null)return;
- for(const n of V.ids){const c=CT[n];
-  if(code===c.at)V.ok[n]=!V.ok[n];
-  else if(!V.ok[n]){if(code===c.l)V.cur[n]=(V.cur[n]+3)%4;if(code===c.r)V.cur[n]=(V.cur[n]+1)%4}}
- if(V.ids.every(n=>V.ok[n]))mapResolve()}
+ const mine=ONL?[mySlot]:V.ids;let ch=false;
+ for(const n of mine){if(!V.ids.includes(n))continue;
+  for(const c of (ONL?[C1,C2]:[CT[n]])){
+   if(code===c.at){V.ok[n]=!V.ok[n];ch=true}
+   else if(!V.ok[n]){if(code===c.l){V.cur[n]=(V.cur[n]+3)%4;ch=true}if(code===c.r){V.cur[n]=(V.cur[n]+1)%4;ch=true}}}}
+ if(ch&&ONL)mapLocal();
+ if(mapAllOk()&&(!ONL||HOST))mapResolve()}
 function mapClick(e){const V=mapVote;if(!V||V.res!==null)return;
  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*450/r.height,i=Math.floor((x-40)/185);
  if(y<110||y>300||i<0||i>3||x-40-i*185>170)return;
- const n=V.ids.find(m=>!V.ok[m]);if(n===undefined)return;V.cur[n]=i;V.ok[n]=true;if(V.ids.every(m=>V.ok[m]))mapResolve()}
+ const n=ONL?mySlot:V.ids.find(m=>!V.ok[m]);if(n===undefined||!V.ids.includes(n))return;
+ V.cur[n]=i;V.ok[n]=true;if(ONL)mapLocal();if(mapAllOk()&&(!ONL||HOST))mapResolve()}
+function rvVote(v){if(!ONL||win===null)return;RV[mySlot]=v;if(!HOST)send({t:'rvote',v})}
+function rvCheck(){const ids=F.map(f=>f.n).filter(n=>n===0||(conns[n]&&conns[n].open));
+ if(ids.some(n=>RV[n]===false)){RV={};goMenu();return}
+ if(ids.length&&ids.every(n=>RV[n]===true)){RV={};rematch()}}
 function drawMaps(){
  const V=mapVote;if(!V)return;X.textAlign='center';X.fillStyle='#fff';X.font='bold 30px system-ui';X.fillText('ELIGE EL MAPA',400,52);
  X.font='13px system-ui';X.fillStyle='#b8c4e8';
@@ -192,7 +204,7 @@ function buildFight(ids){
 }
 // arranca con los jugadores que estan dentro y listos (minimo 2)
 function start(keep){const ids=[];sel.forEach((p,n)=>{if(p.on&&p.ok)ids.push(n)});if(ids.length<2)return false;
- if(keep)nextMap=MAPI;else if(!ONL&&CFG.map<0){beginVote(ids);return true}
+ if(keep)nextMap=MAPI;else if(CFG.map<0){beginVote(ids);return true}
  buildFight(ids);return true}
 function menu(){scene='menu';win=null;parts=[];shots=[];shake=stop=0;paused=false;cd=null;cdView=0;sel.forEach(p=>p.ok=false)}
 function localInit(){sel.forEach((p,n)=>{p.on=n<2;p.ok=false})}
@@ -218,6 +230,7 @@ function lobbyTick(){
 }
 function onKey(code){
  if(scene==='maps'){mapKey(code);return}
+ if(ONL&&scene==='fight'&&win!==null&&document.getElementById('ov').hidden){if(code===C1.at||code===C2.at||code==='Enter'){rvVote(true);return}if(code===C1.sp||code===C2.sp||code==='Escape'){rvVote(false);return}}
  if(scene==='home'){if(code==='Escape')backOv();return}
  if(scene==='menu'&&code==='Escape'){if(ONL)leaveNet();else home();return}
  if(code==='KeyP'&&scene==='fight'){togglePause();return}
@@ -254,6 +267,7 @@ document.querySelectorAll('#touchControls button[data-key]').forEach(b=>{const c
 // Clic o toque en el menu: cada cuarto de la pantalla es un jugador
 cv.addEventListener('pointerdown',e=>{
  if(scene==='maps'){mapClick(e);return}
+ if(scene==='fight'&&ONL&&win!==null){rvVote(e.clientX-cv.getBoundingClientRect().left<cv.getBoundingClientRect().width/2);return}
  if(scene!=='menu')return;
  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*450/r.height;
  const n=Math.max(0,Math.min(3,Math.floor(x/200))),lx=x-n*200;
@@ -951,7 +965,7 @@ function draw(){
   if(f.stocks<=0){X.fillStyle='#000a';X.fillRect(L,382,190,58);X.fillStyle='#fff';X.textAlign='center';X.font='bold 14px system-ui';X.fillText('ELIMINADO',L+95,416)}
  });X.restore();
  if(false){X.fillStyle='#000b';X.fillRect(0,0,800,450);X.fillStyle='#fff';X.textAlign='center';X.font='bold 46px system-ui';X.fillText('PAUSA',400,205);X.font='17px system-ui';X.fillStyle='#b8c4e8';X.fillText('Pulsa P o Continuar para volver al combate',400,240)}
- if(win!==null){X.fillStyle='#000b';X.fillRect(0,140,800,120);X.fillStyle='#fff';X.textAlign='center';X.font='bold 44px system-ui';X.fillText(win<0?'¡EMPATE!':'¡GANA J'+(win+1)+'!',400,200);X.font='16px system-ui';X.fillStyle='#bbb';X.fillText('Enter: revancha  ·  Esc: cambiar personaje',400,235)}
+ if(win!==null){X.fillStyle='#000b';X.fillRect(0,140,800,120);X.fillStyle='#fff';X.textAlign='center';X.font='bold 44px system-ui';X.fillText(win<0?'¡EMPATE!':'¡GANA J'+(win+1)+'!',400,200);X.font='16px system-ui';X.fillStyle='#bbb';if(ONL){X.fillText('Golpe/Enter: revancha  ·  Especial/Esc: volver al menú  ·  celular: toca izq./der.',400,226);X.font='bold 15px system-ui';X.fillStyle='#fff';X.fillText(F.map(f=>'J'+(f.n+1)+' '+(RV[f.n]===true?'✔':RV[f.n]===false?'✖':'…')).join('     '),400,250)}else X.fillText('Enter: revancha  ·  Esc: cambiar personaje',400,235)}
 }
 
 // ===== MODO EN LINEA (PeerJS / WebRTC) =====
@@ -964,7 +978,7 @@ function lobbySend(){if(!ONL||!HOST)return;send({t:'lobby',s:sel.map(p=>({i:p.i,
 function goMenu(){if(ONL&&HOST)send({t:'menu'});menu()}
 function rematch(){if(ONL&&!HOST){send({t:'rematch'});return}if(!start(true))goMenu()}
 function pack(f){const o={};for(const k in f){const v=f[k];if(typeof v!=='object'&&typeof v!=='function')o[k]=v}return o}
-function sendSnap(){send({t:'s',F:F.map(pack),sh:shots,win,shk:shake,mp:MAPI})}
+function sendSnap(){send({t:'s',F:F.map(pack),sh:shots,win,shk:shake,mp:MAPI,rv:RV})}
 function applySnap(m){
  if(m.mp!==undefined&&m.mp!==MAPI)setMap(m.mp);
  if(scene!=='fight'||F.length!==m.F.length||F.some((f,i)=>f.n!==m.F[i].n)){
@@ -976,7 +990,7 @@ function applySnap(m){
   if(s.stocks<f.stocks){ring(Math.max(10,Math.min(790,f.x)),Math.max(10,Math.min(440,f.y)),'#fff');beep(125,.28,'sawtooth',.04)}
   if(s.id==='gato'&&f.st!==s.st&&(s.st==='bubble'||s.st==='side'||s.st==='up'||s.st==='down'))oiia();
   Object.assign(f,s);f.ch=CH[f.id]}
- shots=m.sh;win=m.win;shake=m.shk;
+ shots=m.sh;win=m.win;shake=m.shk;RV=m.rv||{};
 }
 function onNet(m,c){
  if(!m)return;
@@ -984,8 +998,10 @@ function onNet(m,c){
   const s=conns.indexOf(c);if(s<1)return;
   if(m.t==='in'){const f=F.find(g=>g.n===s);if(f&&f.remote){f.last=m.h;for(const k in m.h)f.pend[k]=f.pend[k]||m.h[k]}}
   else if(m.t==='sel'){if(scene==='menu'){sel[s].i=((m.i|0)%IDS.length+IDS.length)%IDS.length;sel[s].ok=!!m.ok;sel[s].sk=((m.sk|0)%8+8)%8;fixSk(s);lobbySend()}}
-  else if(m.t==='rematch'){if(scene==='fight'&&win!==null)rematch()}
-  else if(m.t==='menuReq'){if(scene==='fight'&&win!==null)goMenu()}
+  else if(m.t==='rematch'){if(scene==='fight'&&win!==null)RV[s]=true}
+  else if(m.t==='rvote'){if(scene==='fight'&&win!==null)RV[s]=!!m.v}
+  else if(m.t==='mvote'){const V=mapVote;if(scene==='maps'&&V&&V.res===null&&V.ids.includes(s)){V.cur[s]=((m.cur|0)%4+4)%4;V.ok[s]=!!m.ok;if(mapAllOk())mapResolve();mvSend()}}
+  else if(m.t==='menuReq'){if(scene==='fight'&&win!==null)RV[s]=false}
  }else{
   if(m.t==='hello'){ONL=true;HOST=false;mySlot=m.slot;if(m.code)roomCode=m.code;document.body.classList.add('online');menu();hideOv();netMsg('Conectado · sala '+roomCode+' · eres J'+(mySlot+1))}
   else if(m.t==='full')netClosed('La sala está llena');
@@ -993,6 +1009,7 @@ function onNet(m,c){
    m.s.forEach((s,k)=>{if(k===mySlot&&performance.now()-lastSel<600)return;sel[k].i=s.i;sel[k].sk=s.sk;sel[k].ok=s.ok;sel[k].on=s.on});
    if(scene==='menu')cdSet(m.cd|0);
   }
+  else if(m.t==='mv'){if(scene==='menu'||scene==='maps'){const old=mapVote;if(old&&performance.now()-lastMvLocal<500&&old.ids){m.V.cur[mySlot]=old.cur[mySlot];m.V.ok[mySlot]=old.ok[mySlot]}scene='maps';cd=null;cdSet(0);mapVote=m.V}}
   else if(m.t==='s')applySnap(m);
   else if(m.t==='menu')menu();
  }
@@ -1071,7 +1088,7 @@ function leaveNet(){
 gid('leaveBtn').addEventListener('click',leaveNet);
 function netTick(){
  if(!ONL)return;
- if(HOST){if(scene==='fight')sendSnap()}
+ if(HOST){if(scene==='fight'){sendSnap();if(win!==null)rvCheck();else RV={}}else if(scene==='maps'&&fr%6===0)mvSend()}
  else if(scene==='fight'&&conn&&conn.open){const h={};for(const k in C1)h[k]=!!(keys[C1[k]]||keys[C2[k]]||gph(0,k));send({t:'in',h})}
 }
 
@@ -1183,7 +1200,7 @@ window.GP={h:(n,k)=>!!(st[n]&&st[n][k]),poll(){
   if(capG)for(let i=0;i<bt.length;i++)if(B(i)&&!(pb[n]&&pb[n][i])){map[capG]=[i];capG=null;S('mareaPad',map);render();break}
   pb[n]=bt.map((_,i)=>B(i));if(B(9))a9=true;st[n]=h});
  for(let n=pads.length;n<4;n++)st[n]={};
- for(let n=0;n<4;n++){if(scene==='menu'||scene==='maps')for(const [a] of ACT)if(st[n][a]&&!pv[n][a])onKey(CT[n][a]);pv[n]=Object.assign({},st[n])}
+ for(let n=0;n<4;n++){if(scene==='menu'||scene==='maps'||(ONL&&n===0&&scene==='fight'&&win!==null))for(const [a] of ACT)if(st[n][a]&&!pv[n][a])onKey(CT[n][a]);pv[n]=Object.assign({},st[n])}
  if(a9&&!sp9&&scene==='fight'){if(win!==null)onKey('Enter');else togglePause()}sp9=a9}};
 addEventListener('keydown',e=>{if(!capK)return;e.preventDefault();e.stopImmediatePropagation();
  if(e.code!=='Escape'){const {p,a}=capK;for(let q=0;q<4;q++)for(const b in CT[q])if(CT[q][b]===e.code&&!(q===p&&b===a))CT[q][b]=CT[p][a];CT[p][a]=e.code;S('mareaKeys',CT)}
