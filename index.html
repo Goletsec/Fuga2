@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Marea Brawl</title>
+<title>Vortex Fighters</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 :root{--bg:#10162a;--fg:#eef3ff;--mut:#8f9bc0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -63,6 +63,13 @@ body.online .touchSide:nth-child(2){display:none}
 .bar{height:6px;border-radius:4px;background:#ffffff1a;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4ea0ff,#7fffd0)}
 .mv{display:grid;grid-template-columns:44px 1fr;gap:4px 8px;align-items:start}.mv b{color:#fff;background:#245b83;border-radius:6px;text-align:center;font-size:11px;padding:2px 0}
 .ex{font-size:11.5px;color:#cfe3ff;border-top:1px solid #ffffff1a;padding-top:6px}
+#ov{align-items:flex-start}.scr{margin:auto}
+.tv{display:flex;flex-direction:column;gap:6px}.touchSide button.jump{background:#2a7a4fd9}
+#cfgSec{display:flex;gap:6px;width:100%;justify-content:center}#cfgSec button{flex:1;max-width:150px;font-size:13px}
+#cfgBox [hidden]{display:none!important}.gps{font-size:12px;color:#9fb0d8;text-align:center}
+#ctrlBack{position:sticky;bottom:6px}
+@media (max-height:500px){#cfgBox{gap:6px}#cfgBox .cc{padding:8px 10px;gap:6px}#cfgBox h3,#cfgBox .hint{display:none}#cfgBox .rows{grid-template-columns:repeat(3,1fr)}#cfgBox .kr{padding:3px 6px;font-size:11.5px}#cfgBox .kr button.k{min-width:64px;padding:4px 6px}}
+.touchSide button.shd{background:#5a3fa8d9}.touchSide button.action{width:calc(var(--b)*.95);height:calc(var(--b)*.95)}.touchSide .tg{gap:5px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
@@ -73,30 +80,32 @@ body.online .touchSide:nth-child(2){display:none}
 <div id="net"></div>
 
 <div id="touchControls" aria-label="Controles táctiles">
- <div class="touchSide"><div class="tg"><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div class="tg"><button data-key="KeyW">▲</button><button class="action" data-key="KeyF">Golpe</button><button class="action" data-key="KeyG">Esp.</button></div></div>
- <div class="touchSide"><div class="tg"><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div><div class="tg"><button data-key="ArrowUp">▲</button><button class="action" data-key="KeyK">Golpe</button><button class="action" data-key="KeyL">Esp.</button></div></div>
+ <div class="touchSide"><div class="tg"><button data-key="KeyA">◀</button><div class="tv"><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button></div><button data-key="KeyD">▶</button></div><div class="tg"><button class="action shd" data-key="KeyQ">Escudo</button><button class="action jump" data-key="KeyE">Salto</button><button class="action" data-key="KeyF">Golpe</button><button class="action" data-key="KeyG">Esp.</button></div></div>
+ <div class="touchSide"><div class="tg"><button data-key="ArrowLeft">◀</button><div class="tv"><button data-key="ArrowUp">▲</button><button data-key="ArrowDown">▼</button></div><button data-key="ArrowRight">▶</button></div><div class="tg"><button class="action shd" data-key="KeyI">Escudo</button><button class="action jump" data-key="KeyJ">Salto</button><button class="action" data-key="KeyK">Golpe</button><button class="action" data-key="KeyL">Esp.</button></div></div>
 </div>
 </div>
 
 <div id="rot"><span>📱↻</span>Gira tu celular en horizontal para jugar</div>
 <div id="ov">
-<div class="scr" id="s-title"><div class="logo">MAREA<br>BRAWL</div><button class="big" data-go="play" type="button">Jugar</button></div>
+<div class="scr" id="s-title"><div class="logo">VORTEX<br>FIGHTERS</div><button class="big" data-go="play" type="button">Jugar</button></div>
 <div class="scr" id="s-play" hidden><button class="big" data-go="fights" type="button">Peleas</button><button class="big" data-go="config" type="button">Configuración</button><button class="bk" data-go="title" type="button">Atrás</button></div>
 <div class="scr" id="s-pause" hidden><h2 id="pauseTitle">Pausa</h2><button class="big" id="pResume" type="button">Continuar</button><button class="big" id="pSound" type="button">Sonido: OFF</button><button class="big" id="pCtrl" type="button">Controles</button><button class="big" id="pInfo" type="button">Información de personajes</button><button class="big" id="pExit" type="button">Salir de la partida</button></div>
 <div class="scr" id="s-fights" hidden><h2>Peleas</h2><button class="big" id="goLocal" type="button">Local · 2 a 4 jugadores</button><button class="big" data-go="online" type="button">En línea</button><button class="bk" data-go="play" type="button">Atrás</button></div>
 <div class="scr" id="s-config" hidden><h2>Configuración</h2><button class="big" id="cfgSound" type="button">Sonido: OFF</button><button class="big" id="cfgStocks" type="button">Vidas: 3</button><button class="big" id="cfgMap" type="button">Mapa: Votación</button><button class="big" id="cfgShake" type="button">Temblor de pantalla: ON</button><button class="big" id="cfgCtrl" type="button">Controles</button><button class="big" id="cfgInfo" type="button">Información de personajes</button><button class="bk" data-go="play" type="button">Atrás</button></div>
 <div class="scr" id="s-controls" hidden><h2>Controles</h2>
 <div id="cfgBox">
-<section class="cc"><h3>⌨ Teclado</h3><p class="hint">Elige jugador, toca una acción y pulsa la tecla nueva (Esc cancela). Si ya estaba en uso, las dos teclas se intercambian.</p><div class="r" id="cfgTabs"></div><div class="rows" id="kbRows"></div><button class="k" id="kbReset" type="button">Restaurar teclas de este jugador</button></section>
-<section class="cc"><h3>🎮 Mando</h3><div class="hint" id="gpState"></div><div class="rows" id="gpRows"></div><p class="hint">Mover con palanca o cruceta · Start = pausa / revancha. J1 es el primer mando, J2 el segundo… y los botones valen para todos.</p></section>
-<section class="cc"><h3>📱 Celular</h3><p class="hint">Ajusta los botones en pantalla.</p><div class="sl"><label>Tamaño<input type="range" id="tsz" min="70" max="140"></label><label>Opacidad<input type="range" id="tpo" min="30" max="100"></label></div><div class="r"><button class="k" id="lhBtn" type="button"></button></div></section>
+<div id="cfgSec"><button class="k" data-s="kb" type="button">⌨ Teclado</button><button class="k" data-s="gp" type="button">🎮 Mando</button><button class="k" data-s="tc" type="button">📱 Celular</button></div>
+<section class="cc" id="secKb"><h3>⌨ Teclado</h3><p class="hint">Elige jugador, toca una acción y pulsa la tecla nueva (Esc cancela). Si ya estaba en uso, las dos teclas se intercambian. «Arriba» sirve para atacar hacia arriba sin saltar; «Saltar» es su propio botón.</p><div class="r" id="cfgTabs"></div><div class="rows" id="kbRows"></div><button class="k" id="kbReset" type="button">Restaurar teclas de este jugador</button></section>
+<section class="cc" id="secGp" hidden><h3>🎮 Mando</h3><div class="gps" id="gpState"></div><div class="rows" id="gpRows"></div><p class="hint">Mover con palanca o cruceta (arriba = atacar hacia arriba) · Start = pausa / revancha. J1 es el primer mando, J2 el segundo… y los botones valen para todos.</p></section>
+<section class="cc" id="secTc" hidden><h3>📱 Celular</h3><p class="hint">Ajusta los botones en pantalla.</p><div class="sl"><label>Tamaño<input type="range" id="tsz" min="70" max="140"></label><label>Opacidad<input type="range" id="tpo" min="30" max="100"></label></div><div class="r"><button class="k" id="lhBtn" type="button"></button></div></section>
 <button class="k" id="ctlReset" type="button">Restaurar todo</button>
 </div><button class="bk" id="ctrlBack" type="button">Atrás</button></div>
-<div class="scr" id="s-info" hidden><h2>Información de personajes</h2><div class="info"><div class="ig"><div class="ic"><h3>Capitán Nutria</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:65%"></i></div><span>Velocidad</span><div class="bar"><i style="width:88%"></i></div><span>Salto</span><div class="bar"><i style="width:93%"></i></div></div><div class="mv"><b>Esp.</b><span>Burbuja</span><b>←/→</b><span>Dash en barco</span><b>↑</b><span>Chorro de agua</span><b>↓</b><span>Ancla</span></div><div class="ex"><b>Únicos:</b> Esquive aéreo (↓ en el aire), giro de cola (↑+golpe), barrido (↓+golpe)</div></div><div class="ic"><h3>Chef Pelícano</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:76%"></i></div><span>Velocidad</span><div class="bar"><i style="width:78%"></i></div><span>Salto</span><div class="bar"><i style="width:90%"></i></div></div><div class="mv"><b>Esp.</b><span>Lanza pollo</span><b>←/→</b><span>Carrito asador</span><b>↑</b><span>Pollo cohete</span><b>↓</b><span>Lluvia de pollos</span></div><div class="ex"><b>Únicos:</b> Armadura al cocinar, sartenazos pesados, pisotón</div></div><div class="ic"><h3>Gato OIIA</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:61%"></i></div><span>Velocidad</span><div class="bar"><i style="width:92%"></i></div><span>Salto</span><div class="bar"><i style="width:95%"></i></div></div><div class="mv"><b>Esp.</b><span>Lanza "OIIA"</span><b>←/→</b><span>Giro veloz</span><b>↑</b><span>Helicóptero</span><b>↓</b><span>Trompo en picada</span></div><div class="ex"><b>Únicos:</b> Acelera al correr, ráfaga de 5 arañazos, giro sierra</div></div><div class="ic"><h3>Mago Estelar</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:69%"></i></div><span>Velocidad</span><div class="bar"><i style="width:82%"></i></div><span>Salto</span><div class="bar"><i style="width:92%"></i></div></div><div class="mv"><b>Esp.</b><span>Orbe mágico</span><b>←/→</b><span>Teletransporte con explosión</span><b>↑</b><span>Ascenso arcano</span><b>↓</b><span>Lluvia de meteoros</span></div><div class="ex"><b>Únicos:</b> Flota (mantén ↑ en el aire), chispa, pilar de luz y onda</div></div><div class="ic"><h3>Plátano</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:96%"></i></div><span>Velocidad</span><div class="bar"><i style="width:74%"></i></div><span>Salto</span><div class="bar"><i style="width:87%"></i></div></div><div class="mv"><b>Esp.</b><span>Rayos láser por los ojos (en el aire: telaraña que atrapa y deja red)</span><b>←/→</b><span>Corte de katana en carrera</span><b>↑</b><span>Telaraña al techo (se jala hacia arriba)</span><b>↓</b><span>Escudo repelente: devuelve proyectiles más fuertes, pero un golpe cuerpo a cuerpo lo rompe</span></div><div class="ex"><b>Únicos:</b> Escudo frontal (menos daño de frente), katana y escudazo</div></div></div>
+<div class="scr" id="s-info" hidden><h2>Información de personajes</h2><div class="info"><div class="ig"><div class="ic"><h3>Capitán Nutria</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:65%"></i></div><span>Velocidad</span><div class="bar"><i style="width:88%"></i></div><span>Salto</span><div class="bar"><i style="width:93%"></i></div></div><div class="mv"><b>Esp.</b><span>Burbuja</span><b>←/→</b><span>Dash en barco</span><b>↑</b><span>Chorro de agua</span><b>↓</b><span>Ancla</span></div><div class="ex"><b>Únicos:</b> Esquive aéreo (↓ en el aire), giro de cola (↑+golpe), barrido (↓+golpe)</div></div><div class="ic"><h3>Chef Pelícano</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:76%"></i></div><span>Velocidad</span><div class="bar"><i style="width:78%"></i></div><span>Salto</span><div class="bar"><i style="width:90%"></i></div></div><div class="mv"><b>Esp.</b><span>Lanza pollo</span><b>←/→</b><span>Carrito asador</span><b>↑</b><span>Pollo cohete</span><b>↓</b><span>Lluvia de pollos</span></div><div class="ex"><b>Únicos:</b> Armadura al cocinar, sartenazos pesados, pisotón</div></div><div class="ic"><h3>Gato OIIA</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:61%"></i></div><span>Velocidad</span><div class="bar"><i style="width:92%"></i></div><span>Salto</span><div class="bar"><i style="width:95%"></i></div></div><div class="mv"><b>Esp.</b><span>Lanza "OIIA"</span><b>←/→</b><span>Giro veloz</span><b>↑</b><span>Helicóptero</span><b>↓</b><span>Trompo en picada</span></div><div class="ex"><b>Únicos:</b> Acelera al correr, ráfaga de 5 arañazos, giro sierra</div></div><div class="ic"><h3>Mago Estelar</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:69%"></i></div><span>Velocidad</span><div class="bar"><i style="width:82%"></i></div><span>Salto</span><div class="bar"><i style="width:92%"></i></div></div><div class="mv"><b>Esp.</b><span>Orbe mágico</span><b>←/→</b><span>Teletransporte con explosión</span><b>↑</b><span>Ascenso arcano</span><b>↓</b><span>Lluvia de meteoros</span></div><div class="ex"><b>Únicos:</b> Flota (mantén Salto en el aire), chispa, pilar de luz y onda</div></div><div class="ic"><h3>Plátano</h3><div class="st"><span>Peso</span><div class="bar"><i style="width:96%"></i></div><span>Velocidad</span><div class="bar"><i style="width:74%"></i></div><span>Salto</span><div class="bar"><i style="width:87%"></i></div></div><div class="mv"><b>Esp.</b><span>Rayos láser por los ojos (en el aire: telaraña que atrapa y deja red)</span><b>←/→</b><span>Corte de katana en carrera</span><b>↑</b><span>Telaraña al techo (se jala hacia arriba)</span><b>↓</b><span>Escudo repelente: devuelve proyectiles más fuertes, pero un golpe cuerpo a cuerpo lo rompe</span></div><div class="ex"><b>Únicos:</b> Escudo frontal (menos daño de frente), katana y escudazo</div></div></div>
 <div class="ig">
-<div class="ic"><h4>Teclas por defecto</h4><span><b>J1:</b> A/D mover · W saltar (doble) · S agacharse+escudo · F golpe (W+F arriba, S+F abajo) · G especial</span><span><b>J2:</b> ←/→ · ↑ · ↓ · K golpe · L especial</span><span><b>J3 (teclado numérico):</b> 4/6 · 8 · 5 · 7 golpe · 9 especial</span><span><b>J4:</b> V/N · H · B · M golpe · , especial</span><span>Cámbialas en Configuración › Controles. Enter = revancha · Esc o P = pausa.</span></div>
+<div class="ic"><h4>Teclas por defecto</h4><span><b>J1:</b> A/D mover · W arriba (ataques) · E saltar (doble) · S abajo · Q escudo/giro · F golpe (W+F arriba, S+F abajo) · G especial</span><span><b>J2:</b> ←/→ · ↑ arriba · ↓ abajo · I escudo · J saltar · K golpe · L especial</span><span><b>J3 (teclado numérico):</b> 4/6 · 8 arriba · 5 abajo · 1 escudo · 0 saltar · 7 golpe · 9 especial</span><span><b>J4:</b> V/N · H arriba · B abajo · / escudo · . saltar · M golpe · , especial</span><span>Cámbialas en Configuración › Controles. Enter = revancha · Esc o P = pausa.</span></div>
+<div class="ic"><h4>Escudo y giro</h4><span>El escudo es un botón (ya no se activa agachándote). En el suelo: mantenlo para protegerte; con ← o → haces un giro esquivando hacia ese lado, y con ↑ o ↓ te quedas quieto haciendo una pose; ambos dan inmunidad breve. En el aire no gasta vida: haces una pose con inmunidad (una vez por salto) y no puedes moverte mientras dura. Mientras eres inmune te ves un poco más claro y desvanecido. En el aire te quedas suspendido e inmune unos 0.4 segundos, sin poder moverte; hay que pulsar el botón (mantenerlo no alarga nada) y al terminar ya puedes moverte. La pose del suelo (↑/↓) dura menos. Tras un giro o una pose el escudo no se activa hasta que sueltes el botón y lo vuelvas a pulsar. El escudo tiene vida: se gasta al mantenerlo y al recibir golpes y se recarga solo. Si se rompe, sales dando un giro hacia atrás, quedas tirado, te levantas y sigues aturdido unos segundos.</span></div>
 <div class="ic"><h4>Selección y partida</h4><span>←/→ cambian de personaje y ↑/↓ de color (no se repite personaje + color). J1 y J2 ya están dentro; J3 y J4 pulsan su tecla de golpe para unirse (su especial los saca). Con todos listos empieza al instante; con 2 o más listos hay cuenta de 10 s y quien no esté listo se queda fuera. En un solo teclado algunas combinaciones pueden no registrarse; para 3 o 4 jugadores conviene jugar en línea.</span></div>
-<div class="ic"><h4>Celular</h4><span>Usa el teléfono en horizontal con los botones en pantalla (▲ salta; ▲ + Esp. = especial hacia arriba; ▼ = agacharse y escudo). En línea cada jugador usa su propio teléfono. El botón ⛶ activa la pantalla completa.</span></div>
+<div class="ic"><h4>Celular</h4><span>Usa el teléfono en horizontal con los botones en pantalla (▲ ataca hacia arriba sin saltar: ▲ + Golpe o Esp.; el botón Salto salta; ▼ = abajo; el botón Escudo te protege o gira). En línea cada jugador usa su propio teléfono. El botón ⛶ activa la pantalla completa.</span></div>
 <div class="ic"><h4>En línea</h4><span>Quien crea la sala (J1) entra directo a la selección y comparte el código; hasta 3 amigos más se unen (J2, J3, J4). Cada quien usa sus teclas (WASD+F+G o flechas+K+L), mando o botones táctiles. Quien se una en plena partida la ve como espectador.</span></div>
 </div><button class="bk" id="infoBack" type="button">Atrás</button></div></div>
 <div class="scr" id="s-online" hidden><h2>En línea</h2>
@@ -109,10 +118,10 @@ const cv=document.getElementById('c'),X=cv.getContext('2d');
 const keys={};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code.startsWith('Numpad')||e.code==='Space')e.preventDefault();if(!e.repeat)onKey(e.code)});
 addEventListener('keyup',e=>keys[e.code]=false);
-const C1={l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',at:'KeyF',sp:'KeyG'};
-const C2={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',at:'KeyK',sp:'KeyL'};
-const C3={l:'Numpad4',r:'Numpad6',u:'Numpad8',d:'Numpad5',at:'Numpad7',sp:'Numpad9'};
-const C4={l:'KeyV',r:'KeyN',u:'KeyH',d:'KeyB',at:'KeyM',sp:'Comma'};
+const C1={l:'KeyA',r:'KeyD',u:'KeyW',j:'KeyE',g:'KeyQ',d:'KeyS',at:'KeyF',sp:'KeyG'};
+const C2={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',j:'KeyJ',g:'KeyI',d:'ArrowDown',at:'KeyK',sp:'KeyL'};
+const C3={l:'Numpad4',r:'Numpad6',u:'Numpad8',j:'Numpad0',g:'Numpad1',d:'Numpad5',at:'Numpad7',sp:'Numpad9'};
+const C4={l:'KeyV',r:'KeyN',u:'KeyH',j:'Period',g:'Slash',d:'KeyB',at:'KeyM',sp:'Comma'};
 const CT=[C1,C2,C3,C4];
 const DEF=CT.map(c=>({...c}));
 const gph=(n,k)=>window.GP&&GP.h(n,k);
@@ -283,12 +292,19 @@ const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function spawn(x,y,vx,vy,col,l){parts.push({x,y,vx,vy,col,l,m:l})}
 function ring(x,y,col){parts.push({x,y,vx:0,vy:0,col,l:14,m:14,ring:true})}
 function H(a,o,r,dmg,kb,dir,idx){for(const d of F){if(d.n!==a.n)hit1(a,d,r,dmg,kb,dir,idx)}}
+function koStep(f){f.kt++;
+ if(f.kph===0){if(f.on&&f.kt>6){f.kph=1;f.kt=0;f.vx=0;dust(f.x,f.y);ring(f.x,f.y-10,'#fff');shake=Math.max(shake,5);beep(110,.15,'sawtooth',.04)}}
+ else if(f.kph===1){f.vx*=.8;if(f.kt>55){f.kph=2;f.kt=0}}
+ else if(f.kph===2){f.vx*=.8;if(f.kt>22){f.kph=3;f.kt=0}}
+ else{f.vx*=.8;if(f.kt>110)f.st='idle'}}
+function breakShield(d){d.sg=0;d.gbk=true;d.st='ko';d.kph=0;d.kt=0;d.dz=0;d.vy=-8;d.vx=-(d.face||1)*3.5;d.on=false;d.ng=false;stop=Math.max(stop,6);shake=Math.max(shake,10);
+ ring(d.x,d.y-30,'#ff7a7a');beep(150,.25,'sawtooth',.05);for(let q=0;q<16;q++)spawn(d.x,d.y-30,(Math.random()-.5)*10,(Math.random()-.5)*10,q%2?'#9fe0ff':'#ff7a7a',22)}
 function hit1(a,d,r,dmg,kb,dir,idx){
- if(d.inv>0||d.st==='dead')return;
+ if(d.inv>0||d.ri>0||d.st==='dead')return;
  const k=a.n+':'+a.aid+':'+idx;
  if(d.hid[k]||!ov(r,body(d)))return;
  d.hid[k]=1;
- if(d.st==='shield'&&d.on){d.pct+=dmg*.15;d.vx=a.face*2;d.sh=8;stop=3;ring(d.x,d.y-30,'#9fe0ff');return}
+ if(d.st==='shield'){d.sg-=dmg*(d.on?1.3:.9)+1;d.vx=a.face*(d.on?2:.6);d.sh=8;stop=3;ring(d.x,d.y-30,'#9fe0ff');beep(420,.05,'square',.03);if(d.sg<=0)breakShield(d);return}
  if(d.id==='chef'&&(d.st==='toss'||d.st==='rain'||d.st==='side')&&dmg<10){d.pct+=dmg;stop=2;ring(d.x,d.y-30,'#ffb02e');return} // armadura al cocinar
  let brk=false;
  if(d.id==='platano'&&d.st==='down'&&a.ch&&d.t>=3&&d.t<=44){ // golpe cuerpo a cuerpo: anula el escudo y entra completo
@@ -507,14 +523,23 @@ function atk(f,o,i){
 }
 function upd(f,o){
  const i=inp(f),h=i.h;f.ng=false;f.t++;if(f.inv>0)f.inv--;if(f.sh>0)f.sh--;if(f.web>0)f.web--;
+ if(f.sg===undefined){f.sg=70;f.rc=f.ri=f.dz=0;f.gbk=false}if(f.on)f.gaUsed=false;if(!h.g)f.gh=false;if(f.ri>0)f.ri--;if(f.rc>0)f.rc--;if(f.dz>0)f.dz--;if(f.st!=='shield'){f.sg=Math.min(70,f.sg+.22);if(f.gbk&&f.sg>=35)f.gbk=false}
  if(f.st==='dead'){if(f.stocks<=0)return;if(f.t>60){f.st='idle';f.x=400+(f.n-1.5)*60;f.y=60;f.vx=f.vy=0;f.inv=120;f.pct=0;f.jumps=2;f.hid={}}return}
- f.face=ATK.includes(f.st)||f.st==='hit'||o.st==='dead'?f.face:(o.x>f.x?1:-1);
+ f.face=ATK.includes(f.st)||f.st==='hit'||f.st==='ko'||f.st==='pose'||f.st==='apose'||f.st==='roll'||o.st==='dead'?f.face:(o.x>f.x?1:-1);
  const dir=(h.r?1:0)-(h.l?1:0);
  if(f.st==='hit'){if(--f.hs<=0)f.st='idle';f.vx*=f.on?.9:.995}
+ else if(f.st==='ko'){koStep(f)}
+ else if(f.st==='apose'){f.ng=true;f.vy=0;f.vx=0;if(f.ri<=0||--f.pt<=0){f.st='jump';f.ri=0;f.ng=false;f.vy=Math.max(f.vy,1)}}
+ else if(f.st==='pose'){f.vx*=.6;if(--f.pt<=0)f.st=f.on?'idle':'jump'}
+ else if(f.st==='roll'){f.vx=f.rd*7.5*Math.max(.35,f.rt/24);if(--f.rt<=0){f.st=f.on?'idle':'jump';f.vx*=.3}}
  else if(ATK.includes(f.st))atk(f,o,i);
  else{
   f.st=f.on?'idle':'jump';
-  if(h.d&&f.on&&!i.p.at&&!i.p.sp){f.st='shield';f.vx*=.6}
+  const gw=h.g&&!f.gbk&&f.sg>1&&!f.gh;
+  if(gw&&f.on&&dir&&f.rc<=0){f.st='roll';f.gh=true;f.rd=dir;f.rt=24;f.ri=22;f.rc=55;f.vx=dir*7.5;f.face=dir;dust(f.x,f.y);ring(f.x,f.y-30,'#9fe0ff');beep(330,.08,'triangle',.025)}
+  else if(gw&&f.on&&(h.u||h.d)&&f.rc<=0){f.st='pose';f.gh=true;f.pu=h.u?1:-1;f.pt=18;f.ri=14;f.rc=60;f.vx*=.3;ring(f.x,f.y-30,'#9fe0ff');beep(520,.08,'triangle',.025)}
+  else if(gw&&f.on){f.st='shield';f.sg-=.08;f.vx*=.6;if(f.sg<=0)breakShield(f)}
+  else if(i.p.g&&!f.on&&!f.gaUsed&&!f.gbk){f.st='apose';f.pt=24;f.ri=24;f.gaUsed=true;f.gh=true;ring(f.x,f.y-30,'#fff');beep(520,.08,'triangle',.025)}
   else{
    if(dir)f.face=dir;
    const tg=dir*spdOf(f,dir)*(f.web>0?.35:1);
@@ -529,10 +554,10 @@ function upd(f,o){
     else if(dir)begin(f,'side');
     else begin(f,f.id==='chef'||(f.id==='platano'&&!f.on)?'toss':'bubble');
    }else if(i.p.at){f.combo=0;begin(f,h.u?'utilt':h.d?'dtilt':'jab')}
-   else if(i.p.u&&f.jumps>0){beep(f.jumps===2?390:520,.08,'triangle',.02);if(f.jumps===1)f.flip=20;else dust(f.x,f.y);f.vy=-f.ch.jump*(f.jumps===2?1:.9)*(f.web>0?.55:1);f.jumps--;f.on=false}
+   else if(i.p.j&&f.jumps>0){beep(f.jumps===2?390:520,.08,'triangle',.02);if(f.jumps===1)f.flip=20;else dust(f.x,f.y);f.vy=-f.ch.jump*(f.jumps===2?1:.9)*(f.web>0?.55:1);f.jumps--;f.on=false}
   }
  }
- if(f.id==='mago'&&!f.on&&f.st==='jump'&&h.u&&f.vy>0&&f.hov>0){f.hov--;f.vy=.5;if(fr%3===0)spawn(f.x+(Math.random()-.5)*16,f.y,0,1,'#c79bff',12)} // flotar
+ if(f.id==='mago'&&!f.on&&f.st==='jump'&&h.j&&f.vy>0&&f.hov>0){f.hov--;f.vy=.5;if(fr%3===0)spawn(f.x+(Math.random()-.5)*16,f.y,0,1,'#c79bff',12)} // flotar
  if(!f.ng)f.vy=Math.min(f.vy+.6,f.st==='down'&&f.id!=='platano'?18:12);
  const was=f.on0;const py=f.y;f.x+=f.vx;f.y+=f.vy;f.on=false;
  for(const p of PL)if(f.vy>=0&&py<=p.y+1&&f.y>=p.y&&f.x>p.x-10&&f.x<p.x+p.w+10){f.y=p.y;f.vy=0;f.on=true;f.jumps=2;f.upUsed=false;f.adUsed=false;f.hov=70}
@@ -593,7 +618,7 @@ function pose(f){
    if(f.vy<0){P.sy=1.1;P.sx=.92;P.hf=[17,-52];P.hb=[-17,-48];P.ff=[10,-9];P.fb=[-10,-3]}
    else{P.hf=[26,-40+Math.sin(fr*.5)*4];P.hb=[-24,-40-Math.sin(fr*.5)*4];P.ff=[13,-3];P.fb=[-12,-7]}
    P.bob=0;break;
-  case'shield':P.sy=.72;P.sx=1.12;P.hf=[16,-38];P.hb=[10,-30];P.bob=0;break;
+  case'shield':if(f.on){P.sy=.72;P.sx=1.12}P.hf=[16,-38];P.hb=[10,-30];P.bob=0;break;
   case'hit':P.lean=f.hs>18?-t*.4:-.5;P.hf=[8+Math.sin(t)*8,-54];P.hb=[-22,-46+Math.cos(t)*8];P.ff=[17,-12];P.fb=[2,-4];break;
   case'jab':
    if(f.combo===0){P.hf=swing([20,-26],[2,-34],[44,-42],3,8,15);P.lean=t>=3&&t<=8?.14:-.05}
@@ -629,6 +654,10 @@ function pose(f){
    else if(f.combo>=2){P.hf=t<3?[0,-45]:t<=9?mix([-6,-40],[56,-44],ease(3,6)):mix([56,-44],[20,-26],ease(9,18));P.lean=t>=3&&t<=9?.3:0}}
   else if(f.st==='win'){P.bob=-Math.abs(Math.sin(fr*.1))*6;P.lean=Math.sin(fr*.1)*.08;P.hf=[24,-84];P.hb=[-18,-60]}
  }
+ if(f.st==='ko'){if(f.kph===0)P.lean=-(f.kt||0)*.32;else if(f.kph===1)P.lean=-1.57;else if(f.kph===2){P.lean=-1.57*(1-(f.kt||0)/22);P.sy=.9}else{P.lean=Math.sin(fr*.1)*.12;P.sy=.94}if(f.kph<3){P.hf=[16,-22];P.hb=[-4,-26]}}
+ if(f.st==='pose'){if(f.pu>0){P.sy=1.06;P.sx=.95;P.hf=[10,-76];P.hb=[-8,-76]}else{P.sy=.9+Math.sin(fr*.5)*.03;P.sx=1.1;P.hf=[10,-44];P.hb=[4,-47]}P.bob=0}
+ if(f.st==='apose'){P.sy=.85;P.sx=1.08;P.lean=.3;P.hf=[14,-24];P.hb=[8,-22]}
+ if(f.st==='roll')P.lean=(f.rd||1)*(f.face||1)*(24-(f.rt||0))/24*6.283;
  if(f.id==='gato'){ // el gato gira como en el video
   if(f.st==='up')P.lean=t*.8;
   else if(f.st==='side'&&t<26)P.lean=t*.9;
@@ -830,18 +859,21 @@ function trail(f){
 function drawF(f){
  if(f.st==='dead')return;
  if(f.inv>0&&(fr>>2)%2)return;
+ if(f.sg<69||f.st==='shield'){X.fillStyle='#0008';X.fillRect(f.x-16,f.y-94,32,4);X.fillStyle=f.gbk?'#ff7a7a':'#7fe0ff';X.fillRect(f.x-16,f.y-94,32*Math.max(0,f.sg)/70,4)}
+ if(f.dz>0||(f.st==='ko'&&f.kph>=1)){X.font='14px system-ui';X.textAlign='center';X.fillStyle='#ffe27a';for(let k=0;k<3;k++){const a=fr*.12+k*2.09;X.fillText('★',f.x+Math.cos(a)*18,f.y-82+Math.sin(a)*5)}}
  const g=win===null?f:{...f,st:win===f.n?'win':'idle',t:0,flip:0,land:0};
  X.save();X.translate(f.x,f.y);
+ const imm=f.ri>0,sk=SKF(f.sk);if(imm)X.globalAlpha=.9;
  vehicle(g);
  X.save();X.scale(f.face,1);
- X.filter=SKF(f.sk);
+ X.filter=imm?((sk&&sk!=='none'?sk+' ':'')+'brightness(1.35) saturate(.55)'):sk;
  drawChar(g,f.id);
  X.filter='none';X.restore();
  front(g);X.restore();
  trail(g);
  X.fillStyle=COL[f.n];X.font='bold 12px system-ui';X.textAlign='center';X.fillText('J'+(f.n+1),f.x,f.y-(f.id==='platano'?124:98));
  if(f.web>0){X.save();X.translate(f.x,f.y-34);X.globalAlpha=f.web<20&&(fr>>2)%2?.35:.85;X.strokeStyle='#fff';X.lineWidth=2;for(let a=0;a<6;a++){X.beginPath();X.moveTo(0,0);X.lineTo(Math.cos(a*1.047)*34,Math.sin(a*1.047)*38);X.stroke()}for(const r of[14,24,34]){X.beginPath();X.ellipse(0,0,r,r*1.12,0,0,7);X.stroke()}X.restore()}
- if(f.st==='shield'||f.sh>0){const r=36+Math.sin(fr*.25)*2+(f.sh>0?f.sh:0);X.strokeStyle='rgba(120,210,255,.8)';X.lineWidth=3;X.fillStyle='rgba(120,210,255,.18)';X.beginPath();X.arc(f.x,f.y-28,r,0,7);X.fill();X.stroke()}
+ if(f.on&&(f.st==='shield'||f.sh>0)){const q=Math.max(.15,Math.min(1,f.sg/70)),cc=(255-135*q|0)+','+(90+120*q|0)+','+(90+165*q|0),r=(24+14*q)+Math.sin(fr*.25)*2+(f.sh>0?f.sh:0);X.strokeStyle='rgba('+cc+',.85)';X.lineWidth=3;X.fillStyle='rgba('+cc+',.2)';X.beginPath();X.arc(f.x,f.y-28,r,0,7);X.fill();X.stroke()}
 }
 function drawShot(s){
  if(s.k==='web'){X.save();X.translate(s.x,s.y);X.rotate(s.rot);X.fillStyle='#f4f7ff99';X.beginPath();X.arc(0,0,10,0,7);X.fill();X.strokeStyle='#fff';X.lineWidth=2;X.stroke();X.lineWidth=1.5;for(let a=0;a<4;a++){X.beginPath();X.moveTo(Math.cos(a*.785)*10,Math.sin(a*.785)*10);X.lineTo(-Math.cos(a*.785)*10,-Math.sin(a*.785)*10);X.stroke()}X.beginPath();X.arc(0,0,5,0,7);X.stroke();X.restore();return}
@@ -865,7 +897,7 @@ function fit(t,x,y,w,px,wt){let s=px;X.font=(wt?wt+' ':'')+s+'px system-ui';whil
 const KT=[['A / D','F'],['← / →','K'],['4 / 6','7'],['V / N','M']];
 const KU=['W / S','↑ / ↓','8 / 5','H / B'];
 function drawMenu(){
- X.textAlign='left';X.fillStyle='#fff';X.font='bold 22px system-ui';X.fillText('MAREA BRAWL',14,34);
+ X.textAlign='left';X.fillStyle='#fff';X.font='bold 22px system-ui';X.fillText('VORTEX FIGHTERS',14,34);
  X.font='13px system-ui';X.fillStyle='#b8c4e8';X.fillText(ONL?'Sala: '+roomCode:'Elige tu personaje',14,54);
  X.textAlign='center';
  const nOn=sel.filter(p=>p.on).length,nRd=sel.filter(p=>p.on&&p.ok).length;
@@ -1050,7 +1082,7 @@ function dropGuest(c){
 function createRoom(){
  if(!netOpen())return;
  roomCode=Math.random().toString(36).slice(2,7).toUpperCase();
- HOST=true;peer=new Peer('mareabrawl-'+roomCode);
+ HOST=true;peer=new Peer('vortexfighters-'+roomCode);
  netMsg('Creando sala…');
  peer.on('open',()=>{
   ONL=true;HOST=true;mySlot=0;conns=[null,null,null,null];
@@ -1069,7 +1101,7 @@ function joinRoom(){
  roomCode=code;HOST=false;peer=new Peer();
  netMsg('Conectando a la sala '+code+'…');
  peer.on('open',()=>{
-  const c=peer.connect('mareabrawl-'+code,{reliable:true});conn=c;
+  const c=peer.connect('vortexfighters-'+code,{reliable:true});conn=c;
   c.on('data',m=>onNet(m,c));
   c.on('close',()=>{if(conn===c)netClosed(ONL?'El anfitrión cerró la sala':'No se pudo conectar')});
   c.on('error',()=>{if(conn===c)netClosed('Error de conexión')});
@@ -1183,13 +1215,13 @@ requestAnimationFrame(tick);
 <script>
 (function(){
 const $=id=>document.getElementById(id),L=k=>{try{return JSON.parse(localStorage[k])}catch(e){return null}},S=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
-const ACT=[['l','Izquierda'],['r','Derecha'],['u','Saltar / arriba'],['d','Agacharse / abajo'],['at','Golpe'],['sp','Especial']];
+const ACT=[['l','Izquierda'],['r','Derecha'],['u','Arriba (ataques)'],['j','Saltar'],['d','Agacharse / abajo'],['at','Golpe'],['sp','Especial'],['g','Escudo / giro']];
 const NM=c=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Comma:',',Period:'.',Space:'Espacio',Semicolon:';',Slash:'/'}[c])||c.replace(/^(Key|Digit)/,'').replace('Numpad','Num ');
 const PN={0:'A',1:'B',2:'X',3:'Y',4:'LB',5:'RB',6:'LT',7:'RT',8:'Select',9:'Start',12:'⬆',13:'⬇',14:'⬅',15:'➡'};
-const DM={l:[14],r:[15],u:[12,0,3],d:[13],at:[2],sp:[1]};
+const DM={l:[14],r:[15],u:[12],j:[0,3],d:[13],at:[2],sp:[1],g:[4,5,6,7]};
 const k0=L('mareaKeys');if(k0)CT.forEach((c,i)=>Object.assign(c,k0[i]||{}));
-let map=Object.assign({},DM,L('mareaPad')||{}),CTL=Object.assign({s:100,o:80,lh:false},L('mareaTouch')||{});
-let tab=0,capK=null,capG=null,pads=[],sp9=false,blk=false;const st=[{},{},{},{}],pv=[{},{},{},{}],pb=[];
+let map=Object.assign({},DM,(()=>{const p=L('mareaPad')||{};if(!p.j&&p.u)p.u=p.u.filter(i=>i>3);return p})()),CTL=Object.assign({s:100,o:80,lh:false},L('mareaTouch')||{});
+let sec=matchMedia('(pointer:coarse)').matches?'tc':'kb',tab=0,capK=null,capG=null,pads=[],sp9=false,blk=false;const st=[{},{},{},{}],pv=[{},{},{},{}],pb=[];
 window.GP={h:(n,k)=>!!(st[n]&&st[n][k]),poll(){
  if(blk){pads=[];return}
  try{pads=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean)}catch(e){blk=true;pads=[];render();return}
@@ -1212,9 +1244,9 @@ function render(){
  $('kbRows').innerHTML=ACT.map(([a,t])=>{const c=capK&&capK.p===tab&&capK.a===a;return '<div class="kr"><span>'+t+'</span><button class="k'+(c?' cap':'')+'" data-k="'+a+'" type="button">'+(c?'Pulsa una tecla…':NM(CT[tab][a]))+'</button></div>'}).join('');
  $('gpState').textContent=pads.length?pads.map((p,i)=>'J'+(i+1)+': '+p.id.slice(0,26)).join(' · '):blk?'Este navegador o vista previa bloquea los mandos. Abre el archivo en una pestaña normal para usarlos.':'Ningún mando detectado (conéctalo y pulsa un botón)';
  $('gpRows').innerHTML=ACT.map(([a,t])=>{const c=capG===a;return '<div class="kr"><span>'+t+'</span><button class="k'+(c?' cap':'')+'" data-g="'+a+'" type="button">'+(c?'Pulsa un botón…':map[a].map(i=>PN[i]||'Btn '+i).join(' / '))+'</button></div>'}).join('');
- $('tsz').value=CTL.s;$('tpo').value=CTL.o;$('lhBtn').textContent='Modo zurdo: '+(CTL.lh?'SÍ':'NO');applyT()}
+ [['kb','secKb'],['gp','secGp'],['tc','secTc']].forEach(([k,id])=>{$(id).hidden=sec!==k});$('cfgSec').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===sec));$('tsz').value=CTL.s;$('tpo').value=CTL.o;$('lhBtn').textContent='Modo zurdo: '+(CTL.lh?'SÍ':'NO');applyT()}
 $('cfgBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.t!==undefined){tab=+d.t;capK=null}
+ if(d.s){sec=d.s;capK=null;capG=null}else if(d.t!==undefined){tab=+d.t;capK=null}
  else if(d.k){capG=null;capK={p:tab,a:d.k}}
  else if(d.g){capK=null;capG=d.g}
  else if(b.id==='kbReset'){Object.assign(CT[tab],DEF[tab]);S('mareaKeys',CT)}
